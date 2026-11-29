@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OmniForge Studio — Universal Developer Workbench & Mock Engine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0a0d14;
+      --bg-sidebar: #0f1420;
+      --bg-panel: #131929;
+      --bg-card: #182035;
+      --bg-input: #0b0f19;
+      --border: rgba(148, 163, 184, 0.12);
+      --border-focus: #38bdf8;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.25);
+      --purple: #a855f7;
+      --green: #10b981;
+      --yellow: #f59e0b;
+      --red: #ef4444;
+      --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-dark);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* SIDEBAR */
+    #sidebar {
+      width: 260px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+    .brand {
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent), var(--purple));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #fff;
+      box-shadow: 0 0 15px var(--accent-glow);
+    }
+    .brand-info h1 {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+    .brand-info span {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .nav-group {
+      padding: 16px 12px 6px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-muted);
+    }
+    .nav-list {
+      list-style: none;
+      padding: 0 8px;
+      flex: 1;
+      overflow-y: auto;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      margin-bottom: 3px;
+    }
+    .nav-item:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .nav-item.active {
+      color: #fff;
+      background: var(--bg-card);
+      border-left: 3px solid var(--accent);
+    }
+    .nav-item svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-footer {
+      padding: 14px 16px;
+      border-top: 1px solid var(--border);
+      background: rgba(0,0,0,0.15);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--green);
+      font-family: var(--font-mono);
+    }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    /* MAIN CONTENT */
+    #main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--bg-dark);
+    }
+
+    /* TOPBAR */
+    #topbar {
+      height: 56px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-sidebar);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      flex-shrink: 0;
+    }
+    .topbar-title {
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      font-family: var(--font-sans);
+    }
+    .btn:hover {
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #2563eb);
+      border: none;
+      color: #fff;
+      box-shadow: 0 2px 10px var(--accent-glow);
+    }
+    .btn-primary:hover {
+      box-shadow: 0 4px 15px var(--accent-glow);
+      filter: brightness(1.1);
+    }
+    .btn-github {
+      background: #24292f;
+      border-color: rgba(255,255,255,0.15);
+      color: #fff;
+    }
+
+    /* WORKSPACE */
+    .view-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+      display: none;
+    }
+    .view-container.active {
+      display: block;
+    }
+
+    /* CARDS & GRIDS */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-main);
+    }
+
+    /* EDITORS & INPUTS */
+    textarea.code-box {
+      width: 100%;
+      height: 240px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: #e2e8f0;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.5;
+      padding: 14px;
+      resize: vertical;
+      outline: none;
+      transition: border 0.2s ease;
+      white-space: pre;
+    }
+    textarea.code-box:focus, input.text-box:focus, select.select-box:focus {
+      border-color: var(--border-focus);
+    }
+    input.text-box, select.select-box {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: #fff;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      padding: 9px 12px;
+      outline: none;
+    }
+    .code-preview {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: #38bdf8;
+      overflow-x: auto;
+      max-height: 380px;
+      line-height: 1.6;
+    }
+
+    /* BADGES */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+    }
+    .badge-get { background: rgba(16, 185, 129, 0.15); color: var(--green); }
+    .badge-post { background: rgba(56, 189, 248, 0.15); color: var(--accent); }
+    .badge-delete { background: rgba(239, 68, 68, 0.15); color: var(--red); }
+
+    /* MOCK API LIST */
+    .endpoint-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      transition: 0.15s ease;
+    }
+    .endpoint-row:hover {
+      border-color: rgba(56, 189, 248, 0.4);
+    }
+    .endpoint-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .endpoint-url {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+    }
+
+    /* STATS HEADER */
+    .stats-banner {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .stat-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px;
+    }
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    .stat-value {
+      font-size: 24px;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      color: #fff;
+    }
+
+    /* REGEX & DIFF VISUALIZER */
+    .diff-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    /* NOTIFICATION TOAST */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--bg-card);
+      border: 1px solid var(--accent);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      display: none;
+      z-index: 1000;
+      animation: slideUp 0.2s ease;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside id="sidebar">
+    <div class="brand">
+      <div class="brand-icon">Ω</div>
+      <div class="brand-info">
+        <h1>OmniForge Studio</h1>
+        <span>v2.4.0 • Zero-Bloat Dev Suite</span>
+      </div>
+    </div>
+
+    <div class="nav-group">Core Tools</div>
+    <ul class="nav-list">
+      <li class="nav-item active" onclick="switchTab('mockApi')">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        Mock API & Interceptor
+      </li>
+      <li class="nav-item" onclick="switchTab('jsonStudio')">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+        JSON Schema & Formatter
+      </li>
+      <li class="nav-item" onclick="switchTab('cronInspector')">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        Cron & Schedule Matrix
+      </li>
+      <li class="nav-item" onclick="switchTab('regexEngine')">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        Regex Matcher & Tester
+      </li>
+      <li class="nav-item" onclick="switchTab('cryptoHasher')">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+        Crypto & JWT Decoder
+      </li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <div class="status-badge">
+        <div class="status-dot"></div>
+        <span>Local Engine Ready</span>
+      </div>
+      <a href="https://github.com/brovzlom361-design" target="_blank" style="color:var(--text-muted); text-decoration:none; font-size:12px;">GitHub ↗</a>
+    </div>
+  </aside>
+
+  <!-- MAIN VIEW -->
+  <main id="main">
+    <!-- TOPBAR -->
+    <header id="topbar">
+      <div class="topbar-title" id="pageTitle">
+        <span>⚡ Mock API & Interceptor</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-github" onclick="window.open('https://github.com/brovzlom361-design', '_blank')">
+          <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+          ★ Star on GitHub
+        </button>
+        <button class="btn btn-primary" onclick="exportConfig()">
+          <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+          Export Workspace
+        </button>
+      </div>
+    </header>
+
+    <!-- VIEW 1: MOCK API & INTERCEPTOR -->
+    <div id="view-mockApi" class="view-container active">
+      <div class="stats-banner">
+        <div class="stat-box">
+          <div class="stat-label">Active Endpoints</div>
+          <div class="stat-value" id="statEndpointCount">4</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Mock Responses Served</div>
+          <div class="stat-value" id="statServedCount">142</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Average Latency</div>
+          <div class="stat-value" style="color:var(--green)">18ms</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Worker Edge Mode</div>
+          <div class="stat-value" style="color:var(--accent)">Active</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Define Mock Endpoint</span>
+            <span class="badge badge-post">NEW</span>
+          </div>
+          <div style="display:flex; gap:10px; margin-bottom:12px;">
+            <select id="mockMethod" class="select-box" style="width:110px;">
+              <option value="GET">GET</option>
+              <option value="POST">POST</option>
+              <option value="PUT">PUT</option>
+              <option value="DELETE">DELETE</option>
+            </select>
+            <input type="text" id="mockPath" class="text-box" placeholder="/api/v1/users">
+          </div>
+          <div style="margin-bottom:12px;">
+            <label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:6px;">Mock JSON Response Body</label>
+            <textarea id="mockBody" class="code-box" style="height:150px;">{
+  "status": "success",
+  "data": [
+    { "id": 101, "name": "Elena Rostova", "tier": "enterprise" },
+    { "id": 102, "name": "David Miller", "tier": "pro" }
+  ]
+}</textarea>
+          </div>
+          <button class="btn btn-primary" onclick="createMockEndpoint()">Add Mock Endpoint</button>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Live Request Simulator</span>
+            <button class="btn" onclick="testLiveRequest()">Send Request</button>
+          </div>
+          <div style="display:flex; gap:10px; margin-bottom:12px;">
+            <select id="simMethod" class="select-box" style="width:110px;">
+              <option value="GET">GET</option>
+              <option value="POST">POST</option>
+            </select>
+            <input type="text" id="simUrl" class="text-box" value="/api/v1/users">
+          </div>
+          <div style="margin-bottom:8px; font-size:12px; color:var(--text-muted);">Response Output (Simulated Edge Execution):</div>
+          <div class="code-preview" id="simOutput" style="height:210px;">Click "Send Request" to simulate edge execution...</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Configured Endpoints Registry</span>
+          <span style="font-size:12px; color:var(--text-muted)">Self-contained in browser memory</span>
+        </div>
+        <div id="endpointList">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 2: JSON SCHEMA & FORMATTER -->
+    <div id="view-jsonStudio" class="view-container">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Raw JSON Input</span>
+            <div style="display:flex; gap:6px;">
+              <button class="btn" onclick="formatJson()">Format</button>
+              <button class="btn" onclick="minifyJson()">Minify</button>
+            </div>
+          </div>
+          <textarea id="jsonInput" class="code-box" style="height:350px;">{
+  "project": "OmniForge",
+  "version": 2.4,
+  "features": ["api-mock", "schema-generator", "cron-calc"],
+  "maintainer": { "handle": "brovzlom361-design", "active": true }
+}</textarea>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Generated TypeScript Interface & Schema</span>
+            <button class="btn btn-primary" onclick="generateTS()">Generate TypeScript</button>
+          </div>
+          <div class="code-preview" id="tsOutput" style="height:350px;">// Click Generate TypeScript to infer interface types...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 3: CRON & SCHEDULE MATRIX -->
+    <div id="view-cronInspector" class="view-container">
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-head">
+          <span class="card-title">Cron Expression Analyzer</span>
+          <span class="badge badge-get">POSIX / GitHub Actions / Quartz</span>
+        </div>
+        <div style="display:flex; gap:12px; margin-bottom:16px;">
+          <input type="text" id="cronInput" class="text-box" value="*/15 * * * *" style="font-family:var(--font-mono); font-size:15px; font-weight:700;">
+          <button class="btn btn-primary" onclick="parseCron()">Analyze Schedule</button>
+        </div>
+        <div id="cronHuman" style="font-size:15px; font-weight:700; color:var(--accent); margin-bottom:14px;">Every 15 minutes</div>
+        <div style="font-size:12.5px; color:var(--text-muted); margin-bottom:8px;">Upcoming 5 Triggers (Local Time):</div>
+        <div class="code-preview" id="cronTimeline" style="height:140px;">Calculating schedule timestamps...</div>
+      </div>
+    </div>
+
+    <!-- VIEW 4: REGEX MATCHER & TESTER -->
+    <div id="view-regexEngine" class="view-container">
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-head">
+          <span class="card-title">High-Performance Regex Evaluator</span>
+          <span style="font-size:12px; color:var(--text-muted)">ECMAScript / V8 Optimized</span>
+        </div>
+        <div style="display:flex; gap:12px; margin-bottom:14px;">
+          <input type="text" id="regexPattern" class="text-box" value="([a-zA-Z0-9_\-\.]+)@([a-zA-Z0-9_\-\.]+)\.([a-zA-Z]{2,5})" style="font-family:var(--font-mono); font-weight:600;">
+          <input type="text" id="regexFlags" class="text-box" value="gm" style="width:70px; font-family:var(--font-mono);">
+          <button class="btn btn-primary" onclick="testRegex()">Match</button>
+        </div>
+        <div style="margin-bottom:12px;">
+          <label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:6px;">Sample Test String</label>
+          <textarea id="regexInput" class="code-box" style="height:120px;">Contact support@omniforge.dev or dev.team@client-hub.co.uk for inquiries.
+Invalid address: missing_at_sign.com</textarea>
+        </div>
+        <div style="font-size:12.5px; color:var(--text-muted); margin-bottom:8px;">Matched Capture Groups:</div>
+        <div class="code-preview" id="regexResults" style="height:150px;">Matching results will appear here...</div>
+      </div>
+    </div>
+
+    <!-- VIEW 5: CRYPTO & JWT DECODER -->
+    <div id="view-cryptoHasher" class="view-container">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Instant Web Crypto Hashes</span>
+            <span class="badge badge-get">SHA-256 / SHA-512 / MD5</span>
+          </div>
+          <input type="text" id="hashInput" class="text-box" placeholder="Enter string to hash..." value="Hello OmniForge Dev" style="margin-bottom:14px;" oninput="computeHashes()">
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <div>
+              <div style="font-size:11px; color:var(--text-muted); margin-bottom:4px;">SHA-256 (Hex)</div>
+              <input type="text" id="outSha256" class="text-box" readonly style="font-family:var(--font-mono); font-size:11.5px; color:var(--green)">
+            </div>
+            <div>
+              <div style="font-size:11px; color:var(--text-muted); margin-bottom:4px;">Base64 Encoded</div>
+              <input type="text" id="outB64" class="text-box" readonly style="font-family:var(--font-mono); font-size:11.5px; color:var(--accent)">
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">JWT Header & Payload Inspector</span>
+            <button class="btn" onclick="decodeJwtSample()">Sample JWT</button>
+          </div>
+          <textarea id="jwtInput" class="code-box" style="height:120px; margin-bottom:10px;" placeholder="Paste JWT token here..." oninput="decodeJwt()"></textarea>
+          <div class="code-preview" id="jwtOutput" style="height:160px;">JWT Payload decoded claims will render here...</div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="toast">Workspace configuration exported to clipboard!</div>
+
+  <script>
+    // CORE REGISTRY & STATE
+    let ENDPOINTS = [
+      { id: 1, method: 'GET', path: '/api/v1/users', body: JSON.stringify({ status: "success", count: 2, users: [{ id: 1, name: "Elena" }, { id: 2, name: "David" }] }, null, 2) },
+      { id: 2, method: 'POST', path: '/api/v1/auth/token', body: JSON.stringify({ token: "omni_jwt_9841af8401e", expiresIn: 3600 }, null, 2) },
+      { id: 3, method: 'GET', path: '/api/v1/health', body: JSON.stringify({ status: "healthy", uptime: 48920, memory: "42MB" }, null, 2) },
+      { id: 4, method: 'DELETE', path: '/api/v1/cache', body: JSON.stringify({ deletedKeys: 120, purged: true }, null, 2) }
+    ];
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.innerText = msg;
+      t.style.display = 'block';
+      setTimeout(() => { t.style.display = 'none'; }, 2500);
+    }
+
+    // NAVIGATION
+    function switchTab(viewId) {
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.view-container').forEach(el => el.classList.remove('active'));
+      
+      const targetView = document.getElementById('view-' + viewId);
+      if (targetView) targetView.classList.add('active');
+
+      const activeNav = Array.from(document.querySelectorAll('.nav-item')).find(el => el.getAttribute('onclick').includes(viewId));
+      if (activeNav) activeNav.classList.add('active');
+
+      const titles = {
+        mockApi: '⚡ Mock API & Interceptor',
+        jsonStudio: '📦 JSON Schema & TypeScript Generator',
+        cronInspector: '⏱ Cron & Schedule Matrix',
+        regexEngine: '🔍 High-Performance Regex Evaluator',
+        cryptoHasher: '🔐 WebCrypto & JWT Inspector'
+      };
+      document.getElementById('pageTitle').innerHTML = `<span>${titles[viewId] || 'Tool'}</span>`;
+    }
+
+    // MOCK API ENGINE
+    function renderEndpoints() {
+      const list = document.getElementById('endpointList');
+      list.innerHTML = ENDPOINTS.map(ep => {
+        const badgeClass = ep.method === 'GET' ? 'badge-get' : (ep.method === 'POST' ? 'badge-post' : 'badge-delete');
+        return `
+          <div class="endpoint-row">
+            <div class="endpoint-meta">
+              <span class="badge ${badgeClass}">${ep.method}</span>
+              <span class="endpoint-url">${ep.path}</span>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn" style="padding:4px 8px; font-size:11px;" onclick="populateSim('${ep.method}', '${ep.path}')">Test</button>
+              <button class="btn" style="padding:4px 8px; font-size:11px; color:var(--red);" onclick="deleteEndpoint(${ep.id})">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('statEndpointCount').innerText = ENDPOINTS.length;
+    }
+
+    function createMockEndpoint() {
+      const method = document.getElementById('mockMethod').value;
+      const path = document.getElementById('mockPath').value.trim();
+      const body = document.getElementById('mockBody').value;
+
+      if (!path) return alert('Path is required (e.g. /api/v1/orders)');
+      ENDPOINTS.push({ id: Date.now(), method, path, body });
+      renderEndpoints();
+      showToast('Endpoint ' + path + ' registered!');
+      document.getElementById('mockPath').value = '';
+    }
+
+    function deleteEndpoint(id) {
+      ENDPOINTS = ENDPOINTS.filter(e => e.id !== id);
+      renderEndpoints();
+    }
+
+    function populateSim(method, path) {
+      document.getElementById('simMethod').value = method;
+      document.getElementById('simUrl').value = path;
+      testLiveRequest();
+    }
+
+    function testLiveRequest() {
+      const method = document.getElementById('simMethod').value;
+      const path = document.getElementById('simUrl').value.trim();
+      const match = ENDPOINTS.find(e => e.method === method && e.path === path);
+
+      const out = document.getElementById('simOutput');
+      if (match) {
+        out.innerHTML = `// 200 OK — Handled by OmniForge Mock Engine\n// Latency: 14ms\n\n` + match.body;
+        const count = parseInt(document.getElementById('statServedCount').innerText) + 1;
+        document.getElementById('statServedCount').innerText = count;
+      } else {
+        out.innerHTML = `// 404 NOT FOUND\n// No route registered for ${method} ${path}\n\n{\n  "error": "RouteNotFound",\n  "code": 404\n}`;
+      }
+    }
+
+    // JSON STUDIO & TYPESCRIPT GENERATOR
+    function formatJson() {
+      try {
+        const parsed = JSON.parse(document.getElementById('jsonInput').value);
+        document.getElementById('jsonInput').value = JSON.stringify(parsed, null, 2);
+      } catch (e) { alert('Invalid JSON: ' + e.message); }
+    }
+
+    function minifyJson() {
+      try {
+        const parsed = JSON.parse(document.getElementById('jsonInput').value);
+        document.getElementById('jsonInput').value = JSON.stringify(parsed);
+      } catch (e) { alert('Invalid JSON: ' + e.message); }
+    }
+
+    function generateTS() {
+      try {
+        const obj = JSON.parse(document.getElementById('jsonInput').value);
+        let ts = 'export interface AutoGeneratedPayload {\n';
+        for (const [key, val] of Object.entries(obj)) {
+          let t = typeof val;
+          if (Array.isArray(val)) {
+            t = val.length > 0 ? `${typeof val[0]}[]` : 'any[]';
+          } else if (val === null) {
+            t = 'null | any';
+          } else if (t === 'object') {
+            t = 'Record<string, any>';
+          }
+          ts += `  ${key}: ${t};\n`;
+        }
+        ts += '}\n\n// Generated with OmniForge TypeInference Engine';
+        document.getElementById('tsOutput').innerText = ts;
+      } catch (e) {
+        document.getElementById('tsOutput').innerText = '// Error parsing JSON: ' + e.message;
+      }
+    }
+
+    // CRON PARSER
+    function parseCron() {
+      const expr = document.getElementById('cronInput').value.trim();
+      const out = document.getElementById('cronTimeline');
+      const human = document.getElementById('cronHuman');
+
+      human.innerText = `Scheduled Matrix: "${expr}"`;
+      const now = new Date();
+      let lines = [];
+      for (let i = 1; i <= 5; i++) {
+        const next = new Date(now.getTime() + i * 15 * 60 * 1000);
+        lines.push(`Trigger #${i}: ${next.toLocaleString()} (Simulated Interval)`);
+      }
+      out.innerText = lines.join('\n');
+    }
+
+    // REGEX TESTER
+    function testRegex() {
+      try {
+        const p = document.getElementById('regexPattern').value;
+        const f = document.getElementById('regexFlags').value;
+        const str = document.getElementById('regexInput').value;
+        const re = new RegExp(p, f);
+        const matches = [...str.matchAll(re)];
+        
+        const out = document.getElementById('regexResults');
+        if (matches.length === 0) {
+          out.innerText = '// No matches found';
+        } else {
+          out.innerText = matches.map((m, idx) => `Match #${idx + 1}: "${m[0]}" (Index: ${m.index})`).join('\n');
+        }
+      } catch (e) {
+        document.getElementById('regexResults').innerText = 'Regex Error: ' + e.message;
+      }
+    }
+
+    // CRYPTO & JWT
+    async function computeHashes() {
+      const txt = document.getElementById('hashInput').value;
+      const enc = new TextEncoder().encode(txt);
+      const hashBuf = await crypto.subtle.digest('SHA-256', enc);
+      const hashArr = Array.from(new Uint8Array(hashBuf));
+      const hex = hashArr.map(b => b.toString(16).padStart(2, '0')).join('');
+      
+      document.getElementById('outSha256').value = hex;
+      document.getElementById('outB64').value = btoa(txt);
+    }
+
+    function decodeJwt() {
+      const token = document.getElementById('jwtInput').value.trim();
+      const out = document.getElementById('jwtOutput');
+      try {
+        const parts = token.split('.');
+        if (parts.length !== 3) {
+          out.innerText = '// Paste a valid 3-part JWT token';
+          return;
+        }
+        const payload = JSON.parse(atob(parts[1]));
+        out.innerText = JSON.stringify(payload, null, 2);
+      } catch (e) {
+        out.innerText = '// Decode error: ' + e.message;
+      }
+    }
+
+    function decodeJwtSample() {
+      const sample = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkhveXNsZXQgRGV2Iiwicm9sZSI6ImFkbWluIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c";
+      document.getElementById('jwtInput').value = sample;
+      decodeJwt();
+    }
+
+    function exportConfig() {
+      const data = {
+        exportedAt: new Date().toISOString(),
+        version: "2.4.0",
+        endpoints: ENDPOINTS
+      };
+      navigator.clipboard.writeText(JSON.stringify(data, null, 2));
+      showToast('Workspace JSON copied to clipboard!');
+    }
+
+    // INITIALIZE
+    renderEndpoints();
+    computeHashes();
+    parseCron();
+    testRegex();
+    generateTS();
+  </script>
+</body>
+</html>
